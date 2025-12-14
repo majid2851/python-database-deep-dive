@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Home - Database Deep Dive{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_items }}</div>
+        <div class="stat-label">Total Items</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.published_items }}</div>
+        <div class="stat-label">Published</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_categories }}</div>
+        <div class="stat-label">Categories</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_tags }}</div>
+        <div class="stat-label">Tags</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_comments }}</div>
+        <div class="stat-label">Comments</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.avg_rating|floatformat:1|default:"-" }}</div>
+        <div class="stat-label">Avg Rating</div>
+    </div>
+</div>
+
+<div class="grid">
+    <div>
+        <h2 class="section-title">Recent Items</h2>
+        {% for item in recent_items %}
+        <div class="card">
+            <h3 class="card-title">
+                <a href="{% url 'core:item_detail' item.slug %}">{{ item.title }}</a>
+            </h3>
+            <div>
+                <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+                {% for tag in item.tags.all %}
+                <span class="tag">{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+            <div class="meta">
+                By {{ item.author.username }} • {{ item.created_at|date:"M d, Y" }}
+                {% if item.category %}• {{ item.category.name }}{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No items yet. Create some in the admin!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <h2 class="section-title">Top Categories</h2>
+        {% for category in top_categories %}
+        <div class="card">
+            <h3 class="card-title">
+                <a href="{% url 'core:category_detail' category.slug %}">{{ category.name }}</a>
+            </h3>
+            <p style="color: var(--text-muted);">{{ category.description|truncatewords:15 }}</p>
+            <div class="meta">
+                {{ category.item_count }} item{{ category.item_count|pluralize }}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No categories yet. Create some in the admin!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+

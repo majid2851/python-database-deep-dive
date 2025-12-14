@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Categories - Database Deep Dive{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Categories</h1>
+
+<div class="grid">
+    {% for category in categories %}
+    <div class="card">
+        <h3 class="card-title">
+            <a href="{% url 'core:category_detail' category.slug %}">{{ category.name }}</a>
+        </h3>
+        <p style="color: var(--text-muted); margin: 0.5rem 0;">{{ category.description|truncatewords:25 }}</p>
+        <div class="meta">
+            {{ category.item_count }} item{{ category.item_count|pluralize }} •
+            {{ category.published_count }} published •
+            Created {{ category.created_at|date:"M d, Y" }}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <p>No categories yet. Create some in the admin!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+

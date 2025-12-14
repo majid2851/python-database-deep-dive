@@ -1,0 +1,123 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ item.title }} - Database Deep Dive{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'core:item_list' %}" style="color: var(--accent); text-decoration: none;">&larr; Back to Items</a>
+</div>
+
+<article class="card" style="max-width: 800px;">
+    <header style="margin-bottom: 1.5rem;">
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ item.title }}</h1>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+            <span class="badge" style="background: {% if item.priority == 4 %}#ef4444{% elif item.priority == 3 %}#f59e0b{% elif item.priority == 2 %}#3b82f6{% else %}#6b7280{% endif %};">
+                {{ item.get_priority_display }} Priority
+            </span>
+            {% if item.is_featured %}
+            <span class="badge" style="background: #8b5cf6;">Featured</span>
+            {% endif %}
+        </div>
+        <div class="meta" style="margin-top: 0.75rem;">
+            By <strong>{{ item.author.username }}</strong> • 
+            Created {{ item.created_at|date:"M d, Y H:i" }}
+            {% if item.published_at %}• Published {{ item.published_at|date:"M d, Y" }}{% endif %}
+        </div>
+    </header>
+
+    <div style="margin-bottom: 1.5rem;">
+        {{ item.content|linebreaks }}
+    </div>
+
+    {% if item.category or item.tags.exists %}
+    <div style="margin-bottom: 1.5rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+        {% if item.category %}
+        <div style="margin-bottom: 0.5rem;">
+            <strong>Category:</strong> 
+            <a href="{% url 'core:category_detail' item.category.slug %}" style="color: var(--accent);">
+                {{ item.category.name }}
+            </a>
+        </div>
+        {% endif %}
+        {% if item.tags.exists %}
+        <div>
+            <strong>Tags:</strong>
+            {% for tag in item.tags.all %}
+            <span class="tag" style="background: {{ tag.color }}20; color: {{ tag.color }};">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if item.price or item.quantity or item.rating %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        {% if item.price %}
+        <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--accent);">${{ item.price }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Price</div>
+        </div>
+        {% endif %}
+        {% if item.quantity %}
+        <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">{{ item.quantity }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Quantity</div>
+        </div>
+        {% endif %}
+        {% if item.rating %}
+        <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; text-align: center;">
+            <div style="font-size: 1.5rem; font-weight: bold;">⭐ {{ item.rating|floatformat:1 }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Rating</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if item.detail %}
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Details</h3>
+        {% if item.detail.notes %}
+        <p style="color: var(--text-muted);">{{ item.detail.notes }}</p>
+        {% endif %}
+        {% if item.detail.specifications %}
+        <div style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; margin-top: 0.5rem;">
+            <pre style="font-size: 0.875rem; color: var(--text-muted);">{{ item.detail.specifications|pprint }}</pre>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</article>
+
+{% if item.comments.exists %}
+<div style="max-width: 800px; margin-top: 2rem;">
+    <h2 class="section-title">Comments ({{ item.comments.count }})</h2>
+    {% for comment in item.comments.all %}
+    {% if not comment.parent %}
+    <div class="card" style="{% if not comment.is_approved %}opacity: 0.6;{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <strong>{{ comment.author.username }}</strong>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">{{ comment.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+        <p style="margin: 0.5rem 0;">{{ comment.content }}</p>
+        {% if not comment.is_approved %}
+        <span class="badge" style="background: #f59e0b;">Pending Approval</span>
+        {% endif %}
+        
+        {% for reply in comment.replies.all %}
+        <div style="margin-left: 2rem; margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <strong>{{ reply.author.username }}</strong>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">{{ reply.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <p style="margin: 0.5rem 0;">{{ reply.content }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+

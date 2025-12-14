@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Items - Database Deep Dive{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Items</h1>
+
+<div style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+    <form method="get" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <input type="text" name="search" placeholder="Search items..." 
+               value="{{ request.GET.search }}"
+               style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--border); 
+                      background: var(--card-bg); color: var(--text);">
+        <select name="status" style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--border); 
+                                     background: var(--card-bg); color: var(--text);">
+            <option value="">All Status</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="category" style="padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid var(--border); 
+                                       background: var(--card-bg); color: var(--text);">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if request.GET.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'core:item_list' %}" class="btn" style="background: var(--card-bg); color: var(--text);">Clear</a>
+    </form>
+</div>
+
+<div class="grid">
+    {% for item in items %}
+    <div class="card">
+        <h3 class="card-title">
+            <a href="{% url 'core:item_detail' item.slug %}">{{ item.title }}</a>
+        </h3>
+        <p style="color: var(--text-muted); margin: 0.5rem 0;">{{ item.content|truncatewords:20 }}</p>
+        <div>
+            <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+            {% for tag in item.tags.all %}
+            <span class="tag">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+        <div class="meta">
+            By {{ item.author.username }} • {{ item.created_at|date:"M d, Y" }}
+            {% if item.category %}• {{ item.category.name }}{% endif %}
+            {% if item.rating %}• ⭐ {{ item.rating|floatformat:1 }}{% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <p>No items found.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">&laquo; Previous</a>
+    {% endif %}
+    
+    <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next &raquo;</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+

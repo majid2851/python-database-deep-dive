@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ category.name }} - Database Deep Dive{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'core:category_list' %}" style="color: var(--accent); text-decoration: none;">&larr; Back to Categories</a>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ category.name }}</h1>
+    <p style="color: var(--text-muted);">{{ category.description }}</p>
+    <div class="meta">
+        Created {{ category.created_at|date:"M d, Y" }} • 
+        Last updated {{ category.updated_at|date:"M d, Y" }}
+    </div>
+</div>
+
+<h2 class="section-title">Items in this Category ({{ items.count }})</h2>
+
+<div class="grid">
+    {% for item in items %}
+    <div class="card">
+        <h3 class="card-title">
+            <a href="{% url 'core:item_detail' item.slug %}">{{ item.title }}</a>
+        </h3>
+        <p style="color: var(--text-muted); margin: 0.5rem 0;">{{ item.content|truncatewords:20 }}</p>
+        <div>
+            <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+            {% for tag in item.tags.all %}
+            <span class="tag">{{ tag.name }}</span>
+            {% endfor %}
+        </div>
+        <div class="meta">
+            By {{ item.author.username }} • {{ item.created_at|date:"M d, Y" }}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="grid-column: 1 / -1;">
+        <p>No items in this category yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+
